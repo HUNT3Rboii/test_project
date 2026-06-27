@@ -3,6 +3,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -60,8 +61,12 @@ async def create_course_endpoint(
     )
     
     await session.commit()
-    await session.refresh(course)
-    
+    # Reload course with modules eagerly loaded to avoid lazy-loading in response
+    result = await session.execute(
+        select(Course).options(selectinload(Course.modules)).where(Course.id == course.id)
+    )
+    course = result.scalars().first()
+
     return APIResponse(
         data=_course_to_response(course),
         meta={"path": "/api/v1/courses", "status": 201},
@@ -75,7 +80,7 @@ async def list_courses(
 ) -> APIResponse[list[CourseResponse]]:
     """List courses owned by current instructor."""
     result = await session.execute(
-        select(Course).where(Course.instructor_id == instructor.id)
+        select(Course).options(selectinload(Course.modules)).where(Course.instructor_id == instructor.id)
     )
     courses = result.scalars().all()
     
@@ -109,10 +114,10 @@ async def update_course_endpoint(
 ) -> APIResponse[CourseResponse]:
     """Update a course (owner only)."""
     result = await session.execute(
-        select(Course).where(Course.id == course_id)
+        select(Course).options(selectinload(Course.modules)).where(Course.id == course_id)
     )
     course = result.scalars().first()
-    
+
     if not course:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -134,8 +139,12 @@ async def update_course_endpoint(
     )
     
     await session.commit()
-    await session.refresh(course)
-    
+    # Reload course with modules eagerly loaded to avoid lazy-loading in response
+    result = await session.execute(
+        select(Course).options(selectinload(Course.modules)).where(Course.id == course_id)
+    )
+    course = result.scalars().first()
+
     return APIResponse(
         data=_course_to_response(course),
         meta={"path": f"/api/v1/courses/{course_id}", "status": 200},
@@ -150,10 +159,10 @@ async def delete_course_endpoint(
 ) -> None:
     """Delete a course (owner only)."""
     result = await session.execute(
-        select(Course).where(Course.id == course_id)
+        select(Course).options(selectinload(Course.modules)).where(Course.id == course_id)
     )
     course = result.scalars().first()
-    
+
     if not course:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

@@ -1,6 +1,7 @@
 """Courses service."""
 from uuid import UUID
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException, status
 
@@ -43,7 +44,7 @@ async def get_course(
 ) -> Course:
     """Get a course by ID."""
     result = await session.execute(
-        select(Course).where(Course.id == course_id)
+        select(Course).options(selectinload(Course.modules)).where(Course.id == course_id)
     )
     course = result.scalars().first()
     

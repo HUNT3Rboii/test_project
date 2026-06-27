@@ -2,6 +2,7 @@
 from pydantic import BaseModel, Field
 from uuid import UUID
 from datetime import datetime
+from typing import Optional
 
 
 class EnrollmentCreate(BaseModel):
@@ -20,6 +21,6 @@ class EnrollmentResponse(BaseModel):
     student_id: UUID
     course_id: UUID
     progress: int
-    completed_at: datetime = None
+    completed_at: Optional[datetime] = None
     created_at: datetime
     updated_at: datetime

@@ -121,4 +121,5 @@ async def test_invalid_progress_value(
         headers={"Authorization": f"Bearer {student_token}"},
     )
     
-    assert response.status_code == 400
+    # Pydantic validation errors return 422 (Unprocessable Entity)
+    assert response.status_code == 422

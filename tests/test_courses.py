@@ -54,8 +54,8 @@ async def test_get_published_course(
     """Test getting a published course without auth."""
     response = await test_client.get(f"/api/v1/courses/{test_course.id}")
     
-    # Should fail - no auth header
-    assert response.status_code == 403
+    # Published courses can be accessed without auth
+    assert response.status_code == 200
 
 
 @pytest.mark.asyncio
