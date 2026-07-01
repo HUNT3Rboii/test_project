@@ -12,6 +12,7 @@ engine = create_async_engine(
     settings.database_url,
     echo=settings.database_echo,
     poolclass=NullPool,  # Use NullPool for better compatibility with async
+    connect_args={"ssl": None},  # Disable SSL for local development
 )
 
 # Create async session factory

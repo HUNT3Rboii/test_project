@@ -39,6 +39,10 @@ class UserResponse(BaseModel):
     display_name: str
     role: UserRole
     created_at: datetime
+    
+    model_config = {
+        "use_enum_values": True,  # Serialize enum by value, not name
+    }
 
 
 class RefreshTokenRequest(BaseModel):

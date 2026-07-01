@@ -51,6 +51,7 @@ async def run_migrations_online() -> None:
     connectable = create_async_engine(
         settings.database_url,
         poolclass=pool.NullPool,
+        connect_args={"ssl": None},  # Disable SSL for local development
     )
 
     async with connectable.connect() as connection:
